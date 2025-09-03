@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookCategory {
+  FREE
+  DONATION
+  BORROW
+  FULL_ACCESS
+}
+
+model users {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(150)
+  password   String   @db.Text
+  role       String   @default("user") @db.VarChar(20)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+}
+
+model books {
+  id         Int       @id @default(autoincrement())
+  title      String    @db.VarChar(255)
+  author     String    @db.VarChar(255)
+  price      Decimal   @default(0) @db.Decimal(10, 2)
+  category   String    @default("FREE") @db.VarChar(20)
+  cover_url  String?
+  file_url   String?   // <-- new column for free book file
+  created_at DateTime  @default(now())
+  updated_at DateTime  @default(now())
+}
+
+
+model courses {
+  id            Int       @id @default(autoincrement())
+  title         String    @db.VarChar(255)
+  instructor    String    @db.VarChar(255)
+  description   String
+  duration_min  Int?      @default(0)
+  thumbnail_url String?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @default(now())
+}
+
+model user_books {
+  id      Int     @id @default(autoincrement())
+  userId  Int
+  bookId  Int
+  type    String  // FREE | PAID | DONATE | BORROW
+  user    users   @relation(fields: [userId], references: [id])
+  book    books   @relation(fields: [bookId], references: [id])
+
+  @@unique([userId, bookId], name: "userId_bookId")
+}
+
